@@ -1,6 +1,5 @@
 import json
 import os
-from http.server import BaseHTTPRequestHandler
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from datetime import datetime, timezone, timedelta
@@ -172,32 +171,13 @@ def do_sync(raw_body):
     write_row(token, row, values)
     return row
 
-class handler(BaseHTTPRequestHandler):
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
-
-    def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(length).decode("utf-8") if length else "{}"
-        try:
-            body = json.loads(raw) if raw.strip() else {}
-        except:
-            body = {}
-        try:
-            row = do_sync(body)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps({"success": True, "row": row}).encode())
-        except Exception as e:
-            self.send_response(500)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps({"success": False, "error": str(e)}).encode())
-
-    def log_message(self, format, *args):
-        pass
+def handler(req, res):
+    try:
+        body = json.loads(req.body) if req.body else {}
+    except:
+        body = {}
+    try:
+        row = do_sync(body)
+        res.status(200).json({"success": True, "row": row})
+    except Exception as e:
+        res.status(500).json({"success": False, "error": str(e)})
