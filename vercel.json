@@ -1,6 +1,5 @@
 {
-  "runtime": "@vercel/python@4.0.0",
-  "routes": [
-    { "src": "/api/index", "dest": "/api/index.py" }
+  "rewrites": [
+    { "source": "/api/index", "destination": "/api/index.py" }
   ]
 }
